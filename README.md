@@ -1,52 +1,24 @@
-# LIFLO — GitHub Pages Edition
+# LIFLO (GitHub Pages + Google Apps Script + Google Sheets)
 
-A static, browser-based prototype of the LIFLO Adaptive Life Planner.
+Giao diện tĩnh (`index.html`) chạy trên GitHub Pages. Dữ liệu nằm trong Google Sheet của bạn, truy cập qua API Apps Script (`Code.gs`).
 
-## Deploy to GitHub Pages
+## 1. Backend (Apps Script)
+1. Tạo Google Sheet MỚI > Tiện ích mở rộng > Apps Script. Dán toàn bộ `Code.gs` vào `Code.gs` (không cần file Index).
+2. Cài đặt dự án: múi giờ `Asia/Ho_Chi_Minh`.
+3. Triển khai > Tùy chọn triển khai mới > Ứng dụng web. Thực thi dưới tên: **Tôi**. Quyền truy cập: **Bất kỳ ai** (bắt buộc để GitHub Pages gọi được). Cấp quyền (Nâng cao > Đi tới).
+4. Sao chép URL kết thúc bằng `/exec`. Mở URL đó trên trình duyệt, thấy `{"ok":1,"name":"LIFLO API"}` là đúng.
+5. Mỗi lần sửa Code.gs: Triển khai > Quản lý triển khai > Chỉnh sửa > Phiên bản mới > Triển khai.
 
-1. Create a new GitHub repository (for example, `liflo`).
-2. Extract this ZIP and upload **the contents** of this folder to the repository root.
-3. Commit to the `main` branch.
-4. Open **Settings → Pages**.
-5. Under **Build and deployment**, choose **Deploy from a branch**.
-6. Select branch `main` and folder `/ (root)`, then Save.
-7. Wait for GitHub Pages to publish. Your site URL will look like:
-   `https://YOUR-USERNAME.github.io/REPOSITORY-NAME/`
+## 2. Frontend (GitHub Pages)
+1. Tạo repo GitHub, tải `index.html` lên nhánh `main`.
+2. Settings > Pages > Deploy from a branch > `main` / root. Chờ 1 đến 2 phút, mở `https://<tên>.github.io/<repo>/`.
+3. Lần đầu, dán URL `/exec` vào màn hình "Kết nối máy chủ" (hoặc sửa hằng số `API_URL` ở đầu phần script cuối file).
 
-`index.html` is the entry point. No build step, npm, backend, or environment variables are required.
+## 3. Tùy chọn
+- Nhắc khi đóng trình duyệt: chạy hàm `caiNhacViec` một lần; thêm `TELEGRAM_TOKEN` (Thuộc tính tập lệnh) và nhập chat ID trong Cài đặt, hoặc bật email.
+- AI: mặc định dùng AI tích hợp chạy trong trình duyệt, KHÔNG cần khoá. Nếu muốn dùng Claude chất lượng cao, thêm `ANTHROPIC_KEY` (chỉ cho các hàm AI phía server cũ). "AI mở rộng không cần khoá" trong Cài đặt gọi một dịch vụ bên thứ ba, mặc định tắt.
 
-## Features in this edition
-
-- Responsive dashboard and navigation
-- Life Areas, Goals, Projects, Tasks (create, edit, complete, delete)
-- Task priority, due dates, duration, area/goal/project links and prerequisite task selection
-- Fixed calendar events with overlap checks
-- Rule-based daily schedule draft generation
-- Draft review, block editing/removal, conflict validation and explicit confirmation
-- Protected fixed events and locked confirmed schedule blocks
-- Focus timer and break activity logging
-- Habit check-ins
-- Daily review and basic progress insights
-- Browser localStorage persistence
-- JSON export/import and reset
-
-## Important product and technical boundaries
-
-This is a **static frontend prototype**, not a production multi-user application.
-
-- Data is stored in the current browser's `localStorage`. It does not sync between devices or browsers.
-- There is no authentication, server database, cloud backup, shared workspace, server-side reminder delivery, or external calendar integration.
-- GitHub Pages serves static files; it does not run backend APIs.
-- Scheduling is deterministic heuristic logic, not an AI model. Review suggestions before confirming.
-- Keep regular JSON backups. Clearing site data can erase local data.
-
-## Product principles
-
-- System recommends. User decides.
-- Drafts are not committed until explicitly confirmed.
-- Fixed events and locked schedule blocks are protected.
-- LIFLO proposes schedule changes; it should not silently rearrange confirmed plans.
-
-## Local preview
-
-Open `index.html` directly in a modern browser, or serve this folder with any static file server.
+## 4. Bổ sung (v4)
+- **Đăng nhập Google** (tuỳ chọn): tạo OAuth Client ID (Web) trong Google Cloud Console, thêm địa chỉ GitHub Pages của bạn vào "Authorized JavaScript origins". Thêm thuộc tính tập lệnh `GOOGLE_CLIENT_ID` trong Apps Script, và dán cùng Client ID vào Cài đặt (hoặc hằng số `GOOGLE_CLIENT_ID` trong index.html). Đăng nhập Apple/Facebook cần tài khoản nhà phát triển riêng nên chưa có.
+- **Lịch ngoài**: Cài đặt > Lịch ngoài. Nhập tệp .ics hoặc địa chỉ iCal bí mật (một chiều), và xuất lịch LIFLO ra .ics để nhập vào Google/Apple/Outlook.
+- Sau khi cập nhật `Code.gs` nhớ tạo phiên bản triển khai mới.
